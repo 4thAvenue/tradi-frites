@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradi-Frites — Friterie artisanale à La Sentinelle</title>
+<meta name="description" content="Tradi-Frites, friterie artisanale à La Sentinelle. Frites double cuisson, burgers maison, sauces artisanales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1630431341973-02e1b662ec35?auto=format&fit=crop&w=1920&q=90" fetchpriority="high">
+<style>
+/* ── Variables ── */
+:root{
+  --bg:#0d0800;--surface:#1a1000;--surface2:#241600;--amber:#f59e0b;--amber-light:#fcd34d;
+  --cream:#fef3c7;--cream-dim:rgba(254,243,199,.55);--border:rgba(245,158,11,.12);
+  --radius:12px;--nav-h:72px;
+  --font-display:'Unbounded',sans-serif;--font-body:'Outfit',sans-serif;
+}
+/* ── Reset ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--cream);font-family:var(--font-body);font-weight:300;
+  line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);display:flex;
+  align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,56px);
+  background:transparent;transition:background .4s,box-shadow .4s,border-color .4s;
+  border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(13,8,0,.96);backdrop-filter:blur(20px);
+  border-bottom-color:var(--border);box-shadow:0 4px 30px rgba(0,0,0,.3)}
+.nav-logo{font-family:var(--font-display);font-size:1.05rem;font-weight:800;
+  color:var(--amber);letter-spacing:-.01em}
+.nav-links{list-style:none;display:flex;gap:32px;align-items:center}
+.nav-links a{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;opacity:.6;
+  transition:opacity .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;
+  background:var(--amber);transition:width .3s}
+.nav-links a:hover{opacity:1}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:var(--amber)!important;color:var(--bg)!important;opacity:1!important;
+  padding:10px 24px;font-weight:600!important;border-radius:6px;transition:transform .2s,background .2s!important}
+.nav-cta:hover{transform:translateY(-2px);background:var(--amber-light)!important}
+.nav-cta::after{display:none!important}
+
+/* ── Burger ── */
+.burger{display:none;background:none;border:none;cursor:pointer;padding:8px;z-index:101}
+.burger span{display:block;width:24px;height:2px;background:var(--cream);margin:5px 0;
+  transition:transform .3s,opacity .3s}
+.mobile-overlay{position:fixed;inset:0;z-index:200;background:rgba(13,8,0,.98);
+  backdrop-filter:blur(30px);display:flex;align-items:center;justify-content:center;
+  transform:translateX(100%);transition:transform .45s cubic-bezier(.4,0,.2,1);
+  pointer-events:none}
+.mobile-overlay.open{transform:translateX(0);pointer-events:all}
+.close-menu{position:absolute;top:20px;right:24px;background:none;border:none;
+  color:var(--cream);font-size:2.2rem;cursor:pointer;line-height:1}
+.mobile-nav{display:flex;flex-direction:column;align-items:center;gap:28px}
+.mob-link{font-family:var(--font-display);font-size:1.6rem;font-weight:800;
+  color:var(--cream);opacity:.7;transition:opacity .3s,color .3s}
+.mob-link:hover{opacity:1;color:var(--amber)}
+
+/* ── Hero ── */
+.hero{height:100vh;min-height:700px;position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;padding:0 clamp(20px,4vw,56px) 80px}
+.hero-bg{position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1630431341973-02e1b662ec35?auto=format&fit=crop&w=1920&q=90') center/cover;
+  transform:scale(1.08);will-change:transform}
+.hero-overlay{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(13,8,0,1) 0%,rgba(13,8,0,.7) 35%,rgba(13,8,0,.2) 70%,rgba(13,8,0,.15) 100%)}
+.hero-glow{position:absolute;bottom:-80px;left:0;right:0;height:350px;
+  background:radial-gradient(ellipse 70% 100% at 50% 100%,rgba(245,158,11,.1),transparent);pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:700px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--amber-light);
+  font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;padding:8px 18px;
+  border-radius:100px;margin-bottom:24px;opacity:0;animation:fadeUp .7s .2s forwards}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--amber);border-radius:50%;
+  animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1.hero-title{font-family:var(--font-display);font-size:clamp(2.8rem,7vw,5.6rem);
+  font-weight:900;line-height:1.04;letter-spacing:-.02em;opacity:0;animation:fadeUp .8s .4s forwards}
+.hero-title .accent{color:var(--amber-light);text-shadow:0 0 60px rgba(245,158,11,.3)}
+.hero-sub{font-size:1rem;color:var(--cream-dim);line-height:1.8;margin-top:18px;
+  max-width:480px;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-actions{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s .8s forwards}
+.btn-primary{padding:16px 36px;background:var(--amber);color:var(--bg);
+  font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;border-radius:8px;border:none;cursor:pointer;
+  transition:background .25s,transform .2s,box-shadow .25s;position:relative;overflow:hidden}
+.btn-primary:hover{background:var(--amber-light);transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(245,158,11,.3)}
+.btn-ghost{padding:16px 36px;background:transparent;color:var(--cream);
+  border:1px solid rgba(254,243,199,.25);font-size:.78rem;letter-spacing:.12em;
+  text-transform:uppercase;border-radius:8px;transition:border-color .25s,color .25s}
+.btn-ghost:hover{border-color:var(--cream);color:white}
+.scroll-indicator{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;opacity:1;transition:opacity .4s}
+.scroll-indicator span{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-dim)}
+.scroll-arrow{width:1px;height:40px;background:linear-gradient(to bottom,var(--amber),transparent);
+  animation:scrollBounce 2s ease-in-out infinite}
+@keyframes scrollBounce{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(10px);opacity:1}}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.anim{opacity:0;transition:opacity .7s ease,transform .7s ease}
+.anim.fadeUp{transform:translateY(30px)}
+.anim.slideLeft{transform:translateX(-40px)}
+.anim.slideRight{transform:translateX(40px)}
+.anim.scaleIn{transform:scale(.92)}
+.anim.visible{opacity:1;transform:none}
+
+/* ── Stats Bar ── */
+.stats{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:32px clamp(20px,4vw,56px);display:flex;justify-content:center;gap:0}
+.stat{flex:1;max-width:260px;text-align:center;padding:0 20px;
+  border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-num{font-family:var(--font-display);font-size:2rem;font-weight:800;color:var(--amber);line-height:1}
+.stat-label{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--cream-dim);margin-top:8px}
+
+/* ── Sections ── */
+.section{padding:100px clamp(20px,4vw,56px)}
+.section-inner{max-width:1200px;margin:0 auto}
+.tag{font-size:.63rem;letter-spacing:.3em;text-transform:uppercase;color:var(--amber);
+  font-weight:600;margin-bottom:14px}
+.section-title{font-family:var(--font-display);font-size:clamp(1.8rem,4.5vw,3rem);
+  font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.section-title .accent{color:var(--amber)}
+.section-desc{color:var(--cream-dim);font-size:.92rem;line-height:1.8;margin-top:16px;max-width:520px}
+
+/* ── Menu Grid ── */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px}
+.menu-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:transform .35s cubic-bezier(.4,0,.2,1),border-color .3s,box-shadow .3s}
+.menu-card:hover{transform:translateY(-8px);border-color:rgba(245,158,11,.35);
+  box-shadow:0 20px 50px rgba(245,158,11,.08)}
+.menu-img{height:220px;overflow:hidden}
+.menu-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.menu-card:hover .menu-img img{transform:scale(1.08)}
+.menu-body{padding:22px 24px}
+.menu-name{font-family:var(--font-display);font-size:.88rem;font-weight:600;margin-bottom:8px}
+.menu-desc{font-size:.82rem;color:var(--cream-dim);line-height:1.7}
+.menu-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.menu-price{font-family:var(--font-display);color:var(--amber);font-size:1.05rem;font-weight:800}
+.menu-badge{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(245,158,11,.12);color:var(--amber);padding:5px 12px;border-radius:100px}
+
+/* ── Secret / Story Section ── */
+.story{background:var(--surface)}
+.story-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.story-photo{border-radius:16px;overflow:hidden;height:520px;position:relative}
+.story-photo img{width:100%;height:100%;object-fit:cover}
+.story-photo-overlay{position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(245,158,11,.12),transparent)}
+.story-text p.desc{color:var(--cream-dim);line-height:1.9;font-size:.92rem;margin-top:20px}
+.story-items{margin-top:32px;display:flex;flex-direction:column;gap:20px}
+.story-item{display:flex;gap:16px;align-items:flex-start}
+.story-icon{width:48px;height:48px;border-radius:12px;background:rgba(245,158,11,.1);
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.story-item-text strong{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+.story-item-text span{font-size:.82rem;color:var(--cream-dim)}
+
+/* ── Delivery Section ── */
+.delivery{background:var(--bg)}
+.delivery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:52px}
+.delivery-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:36px 28px;text-align:center;transition:transform .3s,border-color .3s}
+.delivery-card:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.3)}
+.delivery-icon{font-size:2.8rem;margin-bottom:18px}
+.delivery-title{font-family:var(--font-display);font-size:.9rem;font-weight:600;margin-bottom:8px}
+.delivery-desc{font-size:.82rem;color:var(--cream-dim);line-height:1.7}
+.delivery-badge{display:inline-block;margin-top:14px;background:rgba(245,158,11,.1);
+  color:var(--amber);font-size:.7rem;font-weight:600;padding:5px 14px;border-radius:100px}
+
+/* ── Sauces ── */
+.sauces{background:var(--surface)}
+.sauce-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}
+.sauce-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 16px;text-align:center;transition:border-color .25s,transform .25s}
+.sauce-card:hover{border-color:var(--amber);transform:translateY(-4px)}
+.sauce-emoji{font-size:2.4rem;margin-bottom:12px}
+.sauce-name{font-size:.78rem;font-weight:500}
+
+/* ── Reviews ── */
+.reviews{background:var(--bg)}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
+.review-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:32px 28px;transition:transform .3s,box-shadow .3s}
+.review-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.review-stars{color:var(--amber);font-size:.9rem;letter-spacing:2px;margin-bottom:16px}
+.review-text{font-size:.86rem;color:var(--cream-dim);line-height:1.8;font-style:italic;margin-bottom:20px}
+.review-author{display:flex;align-items:center;gap:12px}
+.review-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.review-name{font-weight:600;font-size:.85rem;display:block}
+.review-note{font-size:.72rem;color:var(--amber);margin-top:2px;display:block}
+
+/* ── Horaires CTA ── */
+.horaires-cta{background:var(--amber);padding:80px clamp(20px,4vw,56px);
+  display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.horaires-text h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:900;color:var(--bg);line-height:1.2}
+.horaires-text p{color:rgba(13,8,0,.55);margin-top:8px;font-size:.88rem}
+.hours-grid{display:flex;gap:40px}
+.hour-block{text-align:center}
+.hour-day{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(13,8,0,.5);margin-bottom:6px}
+.hour-time{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--bg)}
+.btn-dark{padding:16px 40px;background:var(--bg);color:var(--amber);
+  font-family:var(--font-display);font-size:.72rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;border-radius:8px;transition:transform .2s;white-space:nowrap;border:none;cursor:pointer}
+.btn-dark:hover{transform:scale(1.03)}
+
+/* ── Contact Form ── */
+.contact{background:var(--surface)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.float-field{position:relative;margin-bottom:4px}
+.float-field label{position:absolute;left:18px;top:16px;font-size:.84rem;color:var(--cream-dim);
+  transition:all .25s;pointer-events:none}
+.float-field.focused label,.float-field.filled label{top:6px;font-size:.62rem;
+  color:var(--amber);letter-spacing:.08em}
+.float-field input,.float-field textarea{width:100%;padding:22px 18px 10px;
+  background:rgba(245,158,11,.04);border:1px solid var(--border);color:var(--cream);
+  font-family:var(--font-body);font-size:.86rem;border-radius:8px;outline:none;
+  transition:border-color .3s,background .3s}
+.float-field input:focus,.float-field textarea:focus{border-color:var(--amber);
+  background:rgba(245,158,11,.06)}
+.float-field textarea{resize:vertical;min-height:90px}
+.submit-btn{width:100%;padding:16px;background:var(--amber);color:var(--bg);
+  font-family:var(--font-display);font-size:.75rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;border:none;border-radius:8px;cursor:pointer;
+  transition:background .25s,transform .2s}
+.submit-btn:hover{background:var(--amber-light);transform:translateY(-2px)}
+.submit-btn.loading{opacity:.7;pointer-events:none}
+
+/* ── Footer ── */
+footer{background:var(--surface);padding:60px clamp(20px,4vw,56px) 32px;
+  border-top:1px solid var(--border)}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
+.footer-brand{font-family:var(--font-display);font-size:1.1rem;font-weight:800;
+  color:var(--amber);margin-bottom:12px}
+.footer-desc{font-size:.82rem;color:var(--cream-dim);line-height:1.7;max-width:280px}
+.footer-col h4{font-family:var(--font-display);font-size:.7rem;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--cream);margin-bottom:16px}
+.footer-col a,.footer-col p{display:block;font-size:.8rem;color:var(--cream-dim);
+  line-height:2;transition:color .2s}
+.footer-col a:hover{color:var(--amber)}
+.social-icons{display:flex;gap:16px;margin-top:16px}
+.social-icons a{color:var(--cream-dim);transition:color .3s}
+.social-icons a:hover{color:var(--amber)}
+.footer-bottom{max-width:1200px;margin:32px auto 0;padding-top:24px;
+  border-top:1px solid var(--border);display:flex;justify-content:space-between;
+  align-items:center;font-size:.72rem;color:var(--cream-dim)}
+.footer-bottom a{color:var(--amber);font-weight:500}
+
+/* ── Demo Badge ── */
+.demo-badge{position:fixed;bottom:20px;right:20px;z-index:999;
+  background:rgba(245,158,11,.9);color:var(--bg);font-size:.58rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:6px;
+  backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(245,158,11,.3);
+  opacity:.75;transition:opacity .3s}
+.demo-badge:hover{opacity:1}
+
+/* ── Responsive ── */
+@media(max-width:1200px){
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}.burger{display:block}
+  .hero{min-height:600px;padding-bottom:100px}
+  .stats{flex-wrap:wrap}.stat{min-width:50%;padding:16px;border-bottom:1px solid var(--border)}
+  .stat:nth-child(odd){border-right:1px solid var(--border)}
+  .stat:last-child,.stat:nth-last-child(2):nth-child(odd){border-bottom:none}
+  .section{padding:72px clamp(18px,4vw,40px)}
+  .menu-grid,.delivery-grid,.reviews-grid{grid-template-columns:1fr}
+  .story-grid,.contact-grid{grid-template-columns:1fr;gap:40px}
+  .story-photo{height:280px}
+  .sauce-grid{grid-template-columns:repeat(3,1fr)}
+  .horaires-cta{flex-direction:column;text-align:center;padding:56px 20px}
+  .hours-grid{flex-wrap:wrap;justify-content:center}
+  .footer-grid{grid-template-columns:1fr;gap:28px}
+  .footer-bottom{flex-direction:column;gap:10px;text-align:center}
+}
+@media(max-width:480px){
+  h1.hero-title{font-size:2.2rem}
+  .hero-actions{flex-direction:column}
+  .btn-primary,.btn-ghost{width:100%;text-align:center}
+  .sauce-grid{grid-template-columns:repeat(2,1fr)}
+  .stat{min-width:100%;border-right:none!important}
+}
+</style></head>
+<body>
+
+<!-- Nav -->
+<nav>
+<a href="#" class="nav-logo">Tradi-Frites</a>
+<ul class="nav-links">
+<li><a href="#menu">Menu</a></li>
+<li><a href="#secret">Notre secret</a></li>
+<li><a href="#livraison">Livraison</a></li>
+<li><a href="#avis">Avis</a></li>
+<li><a href="#contact" class="nav-cta">Commander</a></li>
+</ul>
+<button id="burger" class="burger" aria-label="Menu">
+<span></span><span></span><span></span>
+</button>
+<div id="mobileMenu" class="mobile-overlay">
+<button id="closeMenu" class="close-menu" aria-label="Fermer">&times;</button>
+<nav class="mobile-nav">
+<a href="#menu" class="mob-link">Menu</a>
+<a href="#secret" class="mob-link">Notre secret</a>
+<a href="#livraison" class="mob-link">Livraison</a>
+<a href="#avis" class="mob-link">Avis</a>
+<a href="#contact" class="mob-link">Commander</a>
+</nav></div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+<div class="hero-bg"></div>
+<div class="hero-overlay"></div>
+<div class="hero-glow"></div>
+<div class="hero-content">
+<div class="hero-tag">Friterie artisanale · La Sentinelle</div>
+<h1 class="hero-title">Les meilleures<br><span class="accent">frites de La Sentinelle</span></h1>
+<p class="hero-sub">Double cuisson à la graisse de bœuf, pommes de terre Bintje, sel de Guérande. La vraie friterie comme avant — depuis trois générations.</p>
+<div class="hero-actions">
+<a href="tel:0600000000" class="btn-primary">📞 Commander maintenant</a>
+<a href="#menu" class="btn-ghost">Voir la carte</a>
+</div>
+</div>
+<div class="scroll-indicator">
+<span>Scroll</span>
+<div class="scroll-arrow"></div>
+</div>
+</section>
+
+<!-- Stats -->
+<div class="stats">
+<div class="stat"><div class="stat-num">20+</div><div class="stat-label">Années d'expérience</div></div>
+<div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Note Google</div></div>
+<div class="stat"><div class="stat-num">800+</div><div class="stat-label">Avis clients</div></div>
+<div class="stat"><div class="stat-num">7j/7</div><div class="stat-label">Ouvert</div></div>
+</div>
+
+<!-- Menu -->
+<section class="section" id="menu"><div class="section-inner">
+<p class="tag anim fadeUp">Notre carte</p>
+<h2 class="section-title anim fadeUp">Tout ce qui fait une<br><span class="accent">vraie friterie</span></h2>
+<div class="menu-grid">
+<div class="menu-card anim fadeUp">
+<div class="menu-img"><img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80" alt="Frites maison" loading="lazy"></div>
+<div class="menu-body"><div class="menu-name">Frites Maison</div>
+<div class="menu-desc">Bintje sélectionnées, double cuisson traditionnelle. Croustillantes dehors, fondantes dedans.</div>
+<div class="menu-foot"><span class="menu-price">2,50€</span><span class="menu-badge">⭐ Best-seller</span></div>
+</div></div>
+<div class="menu-card anim fadeUp">
+<div class="menu-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Menu complet" loading="lazy"></div>
+<div class="menu-body"><div class="menu-name">Menu Complet</div>
+<div class="menu-desc">Grande frite + merguez ou fricadelle + sauce maison au choix. Le classique indémodable.</div>
+<div class="menu-foot"><span class="menu-price">6,90€</span><span class="menu-badge">🔥 Populaire</span></div>
+</div></div>
+<div class="menu-card anim fadeUp">
+<div class="menu-img"><img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80" alt="Cornet XL" loading="lazy"></div>
+<div class="menu-body"><div class="menu-name">Cornet XL Spécial</div>
+<div class="menu-desc">Portion XXL, garniture double, sauce maison offerte. Pour les vrais amateurs.</div>
+<div class="menu-foot"><span class="menu-price">8,50€</span><span class="menu-badge">👑 Premium</span></div>
+</div></div>
+</div>
+</div></section>
+
+<!-- Notre Secret -->
+<section class="section story" id="secret"><div class="story-grid">
+<div class="story-photo anim slideLeft">
+<img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=800&q=85" alt="Notre technique" loading="lazy">
+<div class="story-photo-overlay"></div>
+</div>
+<div class="story-text">
+<p class="tag">Notre secret</p>
+<h2 class="section-title anim fadeUp">La friterie<br><span class="accent">comme avant</span></h2>
+<p class="desc anim fadeUp">Chez Tradi-Frites, rien n'a changé. Pommes de terre choisies à la main, temps de cuisson respecté, aucun compromis depuis le premier jour.</p>
+<div class="story-items">
+<div class="story-item anim fadeUp"><div class="story-icon">🥔</div>
+<div class="story-item-text"><strong>Bintje sélectionnées</strong><span>La seule variété qui garantit une vraie frite — taux d'amidon idéal.</span></div></div>
+<div class="story-item anim fadeUp"><div class="story-icon">🔥</div>
+<div class="story-item-text"><strong>Double cuisson</strong><span>160°C puis 180°C. La technique belge originale, sans exception.</span></div></div>
+<div class="story-item anim fadeUp"><div class="story-icon">🧂</div>
+<div class="story-item-text"><strong>Sel de Guérande</strong><span>Assaisonné à la sortie pour une saveur incomparable.</span></div></div>
+</div>
+</div>
+</div></section>
+
+<!-- Livraison -->
+<section class="section delivery" id="livraison"><div class="section-inner">
+<p class="tag anim fadeUp">Livraison</p>
+<h2 class="section-title anim fadeUp">On vous livre<br><span class="accent">partout dans La Sentinelle</span></h2>
+<p class="section-desc anim fadeUp">Sur place, à emporter ou en livraison — vos frites arrivent toujours chaudes et croustillantes.</p>
+<div class="delivery-grid">
+<div class="delivery-card anim fadeUp">
+<div class="delivery-icon">🚶</div>
+<div class="delivery-title">À pied</div>
+<div class="delivery-desc">Click & Collect — commandez par téléphone, passez récupérer sans attendre.</div>
+<span class="delivery-badge">Prêt en 10 min</span>
+</div>
+<div class="delivery-card anim fadeUp">
+<div class="delivery-icon">🚲</div>
+<div class="delivery-title">En vélo</div>
+<div class="delivery-desc">Livraison écologique dans un rayon de 3 km autour de la friterie.</div>
+<span class="delivery-badge">15–20 min</span>
+</div>
+<div class="delivery-card anim fadeUp">
+<div class="delivery-icon">🚗</div>
+<div class="delivery-title">En voiture</div>
+<div class="delivery-desc">Pour les commandes groupées ou les adresses plus éloignées — jusqu'à 8 km.</div>
+<span class="delivery-badge">20–30 min</span>
+</div>
+</div>
+</div></section>
+
+<!-- Sauces -->
+<section class="section sauces"><div class="section-inner">
+<p class="tag anim fadeUp">Sauces maison</p>
+<h2 class="section-title anim fadeUp">15 sauces,<br><span class="accent">toutes faites ici</span></h2>
+<div class="sauce-grid">
+<div class="sauce-card anim scaleIn"><div class="sauce-emoji">🟡</div><div class="sauce-name">Mayonnaise</div></div>
+<div class="sauce-card anim scaleIn"><div class="sauce-emoji">🔴</div><div class="sauce-name">Ketchup</div></div>
+<div class="sauce-card anim scaleIn"><div class="sauce-emoji">🟠</div><div class="sauce-name">Andalouse</div></div>
+<div class="sauce-card anim scaleIn"><div class="sauce-emoji">⚪</div><div class="sauce-name">Tartare</div></div>
+<div class="sauce-card anim scaleIn"><div class="sauce-emoji">🟤</div><div class="sauce-name">Samouraï</div></div>
+</div>
+</div></section>
+
+<!-- Avis Clients -->
+<section class="section reviews" id="avis"><div class="section-inner">
+<p class="tag anim fadeUp">Avis clients</p>
+<h2 class="section-title anim fadeUp">Ce qu'ils disent<br><span class="accent">de Tradi-Frites</span></h2>
+<div class="reviews-grid">
+<div class="review-card anim fadeUp" style="animation-delay:0.0s">
+<div class="review-stars">★★★★★</div>
+<p class="review-text">Un service exceptionnel, je recommande à 100%. La qualité est au rendez-vous à chaque visite. Impossible d'aller ailleurs maintenant.</p>
+<div class="review-author">
+<img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Marc D." class="review-avatar" loading="lazy" width="44" height="44">
+<div><strong class="review-name">Marc D.</strong><span class="review-note">5/5 sur Google</span></div>
+</div></div><div class="review-card anim fadeUp" style="animation-delay:0.15s">
+<div class="review-stars">★★★★★</div>
+<p class="review-text">Magnifique découverte ! L'accueil est chaleureux, les produits sont de qualité et le rapport qualité-prix imbattable. Mon nouveau QG.</p>
+<div class="review-author">
+<img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="Sophie L." class="review-avatar" loading="lazy" width="44" height="44">
+<div><strong class="review-name">Sophie L.</strong><span class="review-note">5/5 sur Google</span></div>
+</div></div><div class="review-card anim fadeUp" style="animation-delay:0.3s">
+<div class="review-stars">★★★★★</div>
+<p class="review-text">Meilleure adresse du coin, sans hésitation. Toujours au top, un vrai plaisir à chaque passage. Bravo à toute l'équipe !</p>
+<div class="review-author">
+<img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80" alt="Thomas R." class="review-avatar" loading="lazy" width="44" height="44">
+<div><strong class="review-name">Thomas R.</strong><span class="review-note">4.9/5 sur Google</span></div>
+</div></div>
+</div>
+</div></section>
+
+<!-- Horaires CTA -->
+<section class="horaires-cta" id="horaires">
+<div class="horaires-text">
+<h2>On vous attend<br>à La Sentinelle</h2>
+<p>Sur place et à emporter · Paiement CB accepté</p>
+</div>
+<div class="hours-grid">
+<div class="hour-block"><div class="hour-day">Lun–Ven</div><div class="hour-time">11h – 22h</div></div>
+<div class="hour-block"><div class="hour-day">Samedi</div><div class="hour-time">11h – 23h</div></div>
+<div class="hour-block"><div class="hour-day">Dimanche</div><div class="hour-time">12h – 21h</div></div>
+</div>
+<a href="tel:0600000000" class="btn-dark">📞 Appeler Tradi-Frites</a>
+</section>
+
+<!-- Contact -->
+<section class="section contact" id="contact"><div class="section-inner">
+<div class="contact-grid">
+<div>
+<p class="tag">Contact</p>
+<h2 class="section-title anim fadeUp">Une question ?<br><span class="accent">Appelez-nous</span></h2>
+<p class="section-desc anim fadeUp">Commande par téléphone, événement privé ou simplement dire bonjour — on répond dans la journée.</p>
+<p style="color:var(--cream-dim);font-size:.78rem;margin-top:20px" class="anim fadeUp">📍 La Sentinelle · 7j/7</p>
+</div>
+<div>
+<div class="float-field anim fadeUp"><label>Votre nom</label><input type="text"></div>
+<div class="float-field anim fadeUp"><label>Téléphone</label><input type="tel"></div>
+<div class="float-field anim fadeUp"><label>Votre message</label><textarea rows="3"></textarea></div>
+<button class="submit-btn anim fadeUp">Envoyer le message</button>
+</div>
+</div>
+</div></section>
+
+<!-- Footer -->
+<footer>
+<div class="footer-grid">
+<div>
+<div class="footer-brand">Tradi-Frites</div>
+<p class="footer-desc">Friterie artisanale à La Sentinelle. Frites double cuisson, sauces maison, produits frais. Depuis trois générations.</p>
+<div class="social-icons">
+<a href="#" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>
+<a href="#" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+<a href="#" aria-label="TikTok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
+<a href="#" aria-label="Google"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 8v8M8 12h8"/></svg></a>
+</div>
+</div>
+<div class="footer-col">
+<h4>Navigation</h4>
+<a href="#menu">Notre carte</a>
+<a href="#secret">Notre secret</a>
+<a href="#livraison">Livraison</a>
+<a href="#avis">Avis clients</a>
+</div>
+<div class="footer-col">
+<h4>Horaires</h4>
+<p>Lun – Ven : 11h–22h</p>
+<p>Samedi : 11h–23h</p>
+<p>Dimanche : 12h–21h</p>
+</div>
+<div class="footer-col">
+<h4>Contact</h4>
+<p>📍 La Sentinelle</p>
+<p>📞 06 00 00 00 00</p>
+<a href="#contact">Nous écrire</a>
+</div>
+</div>
+<div class="footer-bottom">
+<span>© 2025 Tradi-Frites. Tous droits réservés.</span>
+<span>Site réalisé par <a href="https://4thavenue.fr" target="_blank">4th Avenue</a></span>
+</div>
+</footer>
+
+<div class="demo-badge">⚡ Démo 4th Avenue</div>
+
+<script>
+(function(){
+/* ── Burger Menu ── */
+const burger=document.getElementById('burger'),overlay=document.getElementById('mobileMenu'),closeBtn=document.getElementById('closeMenu');
+function openMenu(){overlay.classList.add('open');document.body.style.overflow='hidden'}
+function closeMenu(){overlay.classList.remove('open');document.body.style.overflow=''}
+if(burger)burger.addEventListener('click',openMenu);
+if(closeBtn)closeBtn.addEventListener('click',closeMenu);
+document.querySelectorAll('.mob-link').forEach(a=>a.addEventListener('click',closeMenu));
+
+/* ── Sticky Nav Scroll ── */
+const nav=document.querySelector('nav');
+let lastScroll=0;
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  if(y>80){nav.classList.add('scrolled')}else{nav.classList.remove('scrolled')}
+  lastScroll=y;
+},{passive:true});
+
+/* ── IntersectionObserver Animations ── */
+const animOb=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      animOb.unobserve(e.target);
+    }
+  });
+},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.anim').forEach(el=>animOb.observe(el));
+
+/* ── Float Labels ── */
+document.querySelectorAll('.float-field input, .float-field textarea').forEach(inp=>{
+  inp.addEventListener('focus',()=>inp.parentElement.classList.add('focused'));
+  inp.addEventListener('blur',()=>{
+    inp.parentElement.classList.remove('focused');
+    if(inp.value.trim())inp.parentElement.classList.add('filled');
+    else inp.parentElement.classList.remove('filled');
+  });
+});
+
+/* ── Form Submit Simulation ── */
+document.querySelectorAll('.submit-btn').forEach(btn=>{
+  btn.addEventListener('click',(e)=>{
+    e.preventDefault();
+    btn.classList.add('loading');
+    btn.textContent='Envoi en cours...';
+    setTimeout(()=>{
+      btn.classList.remove('loading');
+      btn.textContent='✓ Message envoyé !';
+      btn.style.pointerEvents='none';
+    },1800);
+  });
+});
+
+/* ── Parallax Hero ── */
+const heroImg=document.querySelector('.hero-bg');
+if(heroImg){
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    if(y<window.innerHeight){
+      heroImg.style.transform='translateY('+y*0.3+'px) scale(1.08)';
+    }
+  },{passive:true});
+}
+
+/* ── Scroll Indicator ── */
+const scrollInd=document.querySelector('.scroll-indicator');
+if(scrollInd){
+  window.addEventListener('scroll',()=>{
+    if(window.scrollY>100)scrollInd.style.opacity='0';
+    else scrollInd.style.opacity='1';
+  },{passive:true});
+}
+})();
+</script>
+</body></html>
